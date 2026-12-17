@@ -38,37 +38,11 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Fix Kotlin source and JVM settings
+      - name: Inspect SettingsActivity
         run: |
-          DIR="${{ steps.project.outputs.dir }}"
-          FILE="$DIR/app/src/main/java/com/sakura/keyboard/SettingsActivity.kt"
-          BUILD="$DIR/app/build.gradle"
-
-          if [ ! -f "$FILE" ]; then
-            echo "SettingsActivity.kt not found"
-            exit 1
-          fi
-
-          sed -i '42c\  body.addView(button("Сбросить настройки") { getSharedPreferences("bloom_prefs", 0).edit().clear().apply(); render() })' "$FILE"
-
-          cat >> "$BUILD" <<'EOF'
-
-          android {
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-          }
-
-          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-          }
-          EOF
-
-          echo "===== SETTINGS ACTIVITY ====="
-          nl -ba "$FILE" | sed -n '35,50p'
+          FILE="${{ steps.project.outputs.dir }}/app/src/main/java/com/sakura/keyboard/SettingsActivity.kt"
+          echo "===== FULL SETTINGS ACTIVITY ====="
+          cat -n "$FILE"
 
       - name: Build APK
         run: |
