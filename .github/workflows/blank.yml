@@ -57,6 +57,11 @@ jobs:
               }
           }
           EOF
+                - name: Show broken Kotlin file
+        run: |
+          FILE="${{ steps.project.outputs.dir }}/app/src/main/java/com/sakura/keyboard/SettingsActivity.kt"
+          echo "===== SettingsActivity.kt ====="
+          nl -ba "$FILE" | sed -n '1,100p'
 
       - name: Build APK
         run: |
