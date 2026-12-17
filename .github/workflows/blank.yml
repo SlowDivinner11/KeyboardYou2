@@ -38,6 +38,27 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Fix JVM compatibility
+        run: |
+          DIR="${{ steps.project.outputs.dir }}"
+          FILE="$DIR/app/build.gradle"
+
+          cat >> "$FILE" <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
+
       - name: Inspect SettingsActivity
         run: |
           FILE="${{ steps.project.outputs.dir }}/app/src/main/java/com/sakura/keyboard/SettingsActivity.kt"
