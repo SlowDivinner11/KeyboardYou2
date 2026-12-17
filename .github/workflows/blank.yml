@@ -11,13 +11,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract project
+      - name: Extract ZIP
         run: unzip -o SakuraKeyboard.zip -d project
 
-      - name: Find Android project
+      - name: Find project
         run: |
-          echo "Searching for Gradle wrapper..."
-          find project -name gradlew -type f
+          find project -name build.gradle -o -name build.gradle.kts
+          find project -maxdepth 3 -type d
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -25,17 +25,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Build APK
         run: |
-          GRADLEW=$(find project -name gradlew -type f | head -n 1)
-          if [ -z "$GRADLEW" ]; then
-            echo "ERROR: gradlew not found"
-            exit 1
-          fi
-          PROJECT_DIR=$(dirname "$GRADLEW")
-          cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          cd project
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
