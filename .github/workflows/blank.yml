@@ -13,16 +13,19 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Extract ZIP
-        run: unzip -o SakuraKeyboard.zip -d project
+        run: |
+          unzip -o SakuraKeyboard.zip -d project
 
       - name: Find Android project
         id: project
         run: |
           SETTINGS=$(find project -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
+
           if [ -z "$SETTINGS" ]; then
-            echo "settings.gradle not found"
+            echo "ERROR: settings.gradle not found"
             exit 1
           fi
+
           DIR=$(dirname "$SETTINGS")
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
           chmod -R u+rwX "$DIR"
@@ -38,6 +41,21 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Fix Java and Kotlin compatibility
+        run: |
+          FILE="${{ steps.project.outputs.dir }}/app/build.gradle"
+
+          if [ ! -f "$FILE" ]; then
+            echo "ERROR: app/build.gradle not found"
+            exit 1
+          fi
+
+          sed -i 's/VERSION_1_8/VERSION_17/g' "$FILE"
+          sed -i 's/"1.8"/"17"/g' "$FILE"
+          sed -i "s/'1.8'/'17'/g" "$FILE"
+
+          echo "Updated Java compatibility settings"
+
       - name: Build APK
         run: |
           cd "${{ steps.project.outputs.dir }}"
@@ -48,3 +66,4 @@ jobs:
         with:
           name: KeyboardYou
           path: project/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
