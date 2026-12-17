@@ -41,7 +41,6 @@ jobs:
       - name: Fix app JVM settings
         run: |
           FILE="${{ steps.project.outputs.dir }}/app/build.gradle"
-
           cat >> "$FILE" <<'EOF'
 
           android {
@@ -57,7 +56,8 @@ jobs:
               }
           }
           EOF
-                - name: Show broken Kotlin file
+
+      - name: Show broken Kotlin file
         run: |
           FILE="${{ steps.project.outputs.dir }}/app/src/main/java/com/sakura/keyboard/SettingsActivity.kt"
           echo "===== SettingsActivity.kt ====="
